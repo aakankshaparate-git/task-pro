@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager Dashboard</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 80%;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        #taskInput {
+            width: 60%;
+        }
+
+        .task {
+            background: white;
+            padding: 10px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #007bff;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .btn {
+            margin-left: 5px;
+            cursor: pointer;
+        }
+
+        .delete {
+            color: red;
+        }
+
+        .edit {
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Task Manager Dashboard</h1>
+
+    <input type="text" id="taskInput" placeholder="Enter new task">
+    <button onclick="addTask()">Add Task</button>
+
+    <br>
+
+    <input type="text" id="searchInput" placeholder="Search task..." onkeyup="searchTask()">
+
+    <div id="taskList"></div>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function displayTasks(filteredTasks = tasks) {
+        let taskList = document.getElementById("taskList");
+        taskList.innerHTML = "";
+
+        filteredTasks.forEach((task, index) => {
+            let div = document.createElement("div");
+            div.className = "task";
+
+            let taskText = document.createElement("span");
+            taskText.innerText = task.text;
+            if (task.completed) {
+                taskText.classList.add("completed");
+            }
+
+            let actions = document.createElement("div");
+
+            // Complete button
+            let completeBtn = document.createElement("button");
+            completeBtn.innerText = "✔";
+            completeBtn.className = "btn";
+            completeBtn.onclick = () => toggleComplete(index);
+
+            // Edit button
+            let editBtn = document.createElement("button");
+            editBtn.innerText = "✏";
+            editBtn.className = "btn edit";
+            editBtn.onclick = () => editTask(index);
+
+            // Delete button
+            let deleteBtn = document.createElement("button");
+            deleteBtn.innerText = "❌";
+            deleteBtn.className = "btn delete";
+            deleteBtn.onclick = () => deleteTask(index);
+
+            actions.appendChild(completeBtn);
+            actions.appendChild(editBtn);
+            actions.appendChild(deleteBtn);
+
+            div.appendChild(taskText);
+            div.appendChild(actions);
+
+            taskList.appendChild(div);
+        });
+    }
+
+    function addTask() {
+        let input = document.getElementById("taskInput");
+        let taskText = input.value.trim();
+
+        if (taskText === "") {
+            alert("Please enter a task!");
+            return;
+        }
+
+        tasks.push({ text: taskText, completed: false });
+        input.value = "";
+
+        saveTasks();
+        displayTasks();
+    }
+
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        saveTasks();
+        displayTasks();
+    }
+
+    function editTask(index) {
+        let newTask = prompt("Edit your task:", tasks[index].text);
+
+        if (newTask !== null && newTask.trim() !== "") {
+            tasks[index].text = newTask.trim();
+            saveTasks();
+            displayTasks();
+        }
+    }
+
+    function toggleComplete(index) {
+        tasks[index].completed = !tasks[index].completed;
+        saveTasks();
+        displayTasks();
+    }
+
+    function searchTask() {
+        let searchValue = document.getElementById("searchInput").value.toLowerCase();
+
+        let filteredTasks = tasks.filter(task =>
+            task.text.toLowerCase().includes(searchValue)
+        );
+
+        displayTasks(filteredTasks);
+    }
+
+    // Initial display
+    displayTasks();
+</script>
+
+</body>
+</html>
